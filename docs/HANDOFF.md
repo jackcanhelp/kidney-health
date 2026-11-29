@@ -4,14 +4,14 @@
 
 ## 現況快照（2026-11-29 · 長者閱讀上線 · s:cc1af0）
 
-- 發布 checkout：`worktrees/kidney-portal-cloudflare-entry`（main）。網站 **v1.1.37（build 20261129.2）11-29 push 上線**（e6a7f3b；GitHub Pages 建置 built、線上 version.js 已確認）。純靜態站，GitHub Pages；版本來源 `version.js`，`node scripts/check-version.mjs` 檢查；7 支 `*.test.mjs` 全過。
+- 發布 checkout：`worktrees/kidney-portal-cloudflare-entry`（main）。網站 **v1.1.38（build 20261129.3）11-29 深夜 push 上線**（e85d839；GitHub Pages 建置 built、線上 version.js 已確認）。純靜態站，GitHub Pages；版本來源 `version.js`，`node scripts/check-version.mjs` 檢查；7 支 `*.test.mjs` 全過。
 - **今天吃甚麼？** v1.1.27–1.1.32 這兩天的改動：
   - 98 道常備食譜（Gemini 寫 40 道、Codex 審內容 19 項已修）；念／下載／分享固定一列，手機分享附食譜 PNG。
   - AI 食譜的「沒有放進這道菜的食材」會濾掉材料裡已有的（`R.filterNotUsed`）。
   - 搜尋：`R.matchFood` 找不到時去掉「冷凍／新鮮／有機…」再找，仍無則用字依序出現當候選（不自動選）；挑食材搜尋框直接列出「🔎 食藥署資料庫」卡片可勾選。打錯字、同音字仍找不到。
   - 煮菜動畫：掀蓋 → 每樣可用食材在左上方放大特寫、周圍一圈金光 → 往前拋物線落進鍋 → 蓋蓋（v1.1.33，時長不變）；不建議食材不下鍋；尊重減少動態。
   - AI 食譜等 >10 秒顯示「改用備用 AI，最久約 1 分鐘」。
-- 審查留著沒做：兩組相近食譜（`rosemary-chicken-potato-w`／`potato-chicken-w`、`bokchoy-mushroom`／`shiitake-greens`）；`.recipe-actions` emoji 沒 aria-hidden；AI 曾把葡萄汆燙當配菜（提示沒管水果用法）。
+- **v1.1.38（11-29 深夜上線）處理先前審查留下的三項**：`.recipe-actions` 三顆按鈕 emoji 加 aria-hidden；相近食譜改成分流不刪（`potato-chicken-w` 只收雞胸、標題維持「香煎雞肉」，雞腿歸 `rosemary-chicken-potato-w`；`bokchoy-mushroom` 只收杏鮑菇、改名「杏鮑菇炒青江菜」，香菇歸 `shiitake-greens`；有回歸測試）；AI 提示加水果規則（`/水果/` 分類或挑食材目錄 fruit 分組標「水果，」、相機分類少「類」字會補上；第 1 條汆燙排除水果；第 7 條水果不汆燙不當配菜、只有鳳梨蘋果幾小片點綴、高鉀／需限量水果不入菜且理由寫「也要少吃」；第 2 條允許少許檸檬汁）。Codex 3 條、Gemini 10 條審查已核對，成立的都修了。瀏覽器實測（攔 AI 請求看提示）、長者閱讀 37 項、7 支測試都通過。**AI 實際是否照水果規則產生食譜未驗證**（要看線上真實回應）。未處理：相機通稱「雞肉」配上清腿資料列時 `keyOf` 仍認成雞胸（舊版就有，同下方「已知未處理」）；清單全是水果時 AI 沒有主食材可用；`potato-chicken-w` 雞胸煎 3–4 分鐘／面可能偏久（原步驟，Gemini 提出，未改）。
 - gemini-proxy Worker：**線上已部署 fa42912**（使用者 11-16 從 Dashboard 貼上，兩把 secret 已設）。順序：免費 `GEMINI_API_KEY`（2.5 → 3.5 → 3.1 flash-lite）→ 付費 `GEMINI_PAID_API_KEY`（AI Pro 每月 $10 抵用；新專案不能用 2.5，從 3.5 開始）→ Workers AI → Z.ai。實測兩次都是 `gemini:gemini-3.5-flash-lite`：免費 2.5 先失敗，使用者判斷是當日額度滿了。用 `?model=nope` 回白名單錯誤（不是 `Model not allowed`）可確認不是 Antigravity 舊版。Antigravity 在 `kidney-health/` 主目錄的未提交改動（每 IP 限流，用 Cache API 計數、各機房分開算）11-16 已備份成 `D:/Projects/Kidneyhealth/drafts/antigravity-gemini-proxy-ratelimit.patch` 後還原；以後以發布 worktree 為準。限流靠 Google 端：付費專案在 AI Studio 設 Monthly spend cap NT$300（Experimental，約 10 分鐘延遲可能小幅超支；11-16 截圖確認，已用 NT$0.09），`gemini-3.5-flash-lite` 與 `gemini-3.1-flash-lite` 都已手動設 RPM 15／RPD 1,000（使用者 11-16 設）；免費金鑰在 AI Studio 顯示 Free。Worker 在 workers.dev，Cloudflare WAF 限流規則管不到，不用再提。
 - Workers AI 11-15（UTC 日）額度用光的原因：Claude／Codex／Antigravity 當天都沒呼叫，剩真實網站流量（Gemini 429 才會落到它）或手動跑 Mixmodel `cf_image.py`；要看 Dashboard → AI → Workers AI 的分模型用量才能定案（flux 開頭＝生圖，gemma／llama＝這支 Worker）。
 - 多代理協作：11-16 Antigravity 改了過期的 `kidney-health/` 主目錄、沒 commit 就部署，Claude 看不到。已在 Kidneyhealth repo 的 `AGENTS.md` 加「Multi-agent coordination」五條（只在本 worktree 改、commit 寫清楚、架構／金鑰／部署改動記一行在本檔、只部署已 commit 的程式、只 add 明確檔名），bdce6a7 已 push；使用者也直接把同樣內容貼給 Gemini。Antigravity 會不會自動讀 `AGENTS.md` 未驗證。
