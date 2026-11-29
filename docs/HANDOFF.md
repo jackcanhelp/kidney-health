@@ -2,9 +2,9 @@
 
 新 session 打「接續」時讀這一節。只寫事實與已做的決定；未驗證的標「未驗證」。不寫憑證。
 
-## 現況快照（2026-11-20 · 磷分級上線）
+## 現況快照（2026-11-29 · 長者閱讀上線 · s:cc1af0）
 
-- 發布 checkout：`worktrees/kidney-portal-cloudflare-entry`（main）。網站 **v1.1.34（build 20261120.1）11-20 push 上線**（磷分級＋萬用菜單，草稿分支 `draft/wte-phosphorus-template` 快轉併入）。純靜態站，GitHub Pages；版本來源 `version.js`，`node scripts/check-version.mjs` 檢查；7 支 `*.test.mjs` 全過。
+- 發布 checkout：`worktrees/kidney-portal-cloudflare-entry`（main）。網站 **v1.1.37（build 20261129.2）11-29 push 上線**（e6a7f3b；GitHub Pages 建置 built、線上 version.js 已確認）。純靜態站，GitHub Pages；版本來源 `version.js`，`node scripts/check-version.mjs` 檢查；7 支 `*.test.mjs` 全過。
 - **今天吃甚麼？** v1.1.27–1.1.32 這兩天的改動：
   - 98 道常備食譜（Gemini 寫 40 道、Codex 審內容 19 項已修）；念／下載／分享固定一列，手機分享附食譜 PNG。
   - AI 食譜的「沒有放進這道菜的食材」會濾掉材料裡已有的（`R.filterNotUsed`）。
@@ -16,7 +16,6 @@
 - Workers AI 11-15（UTC 日）額度用光的原因：Claude／Codex／Antigravity 當天都沒呼叫，剩真實網站流量（Gemini 429 才會落到它）或手動跑 Mixmodel `cf_image.py`；要看 Dashboard → AI → Workers AI 的分模型用量才能定案（flux 開頭＝生圖，gemma／llama＝這支 Worker）。
 - 多代理協作：11-16 Antigravity 改了過期的 `kidney-health/` 主目錄、沒 commit 就部署，Claude 看不到。已在 Kidneyhealth repo 的 `AGENTS.md` 加「Multi-agent coordination」五條（只在本 worktree 改、commit 寫清楚、架構／金鑰／部署改動記一行在本檔、只部署已 commit 的程式、只 add 明確檔名），bdce6a7 已 push；使用者也直接把同樣內容貼給 Gemini。Antigravity 會不會自動讀 `AGENTS.md` 未驗證。
 - **磷分級＋萬用菜單（v1.1.34 已上線 11-20）**：草稿 worktree `worktrees/kh-wte-template` 可移除（分支已併入 main）。
-- 2026-11-29 Claude：**v1.1.36（build 20261129.1）push 上線**——今天吃甚麼長者閱讀（「字放大」整頁 125%、點一下單塊放大、按鈕字級、刪除鍵文字、模式鈕 aria-checked、挑食材長名稱兩行），Codex 審 4 條修 2；手動檢查 `scripts/check-what-to-eat-elder.mjs`（37 項，需自備 playwright-core，見檔頭）。iOS/Android 實機未驗。
   - 磷：沿用磷掃描器分級（<100 低、100–250 中、>250 高）。食材清單「每 100 g 含鉀 X mg、磷 Y mg〔低磷〕」、衛教卡多一行磷；肉魚蛋豆（且蛋白質 ≥5 g）提醒照份量吃、少吃磷酸鹽加工品；火腿、香腸、丸子、可樂等（`isPhosphateAdditive`）一律提醒盡量少吃。
   - 判定標籤都帶鉀字（使用者要求，避免和磷混淆）：低鉀可吃、中鉀適量、⚠ 高鉀限量、低鉀可用、⚠ 高鉀少量、? 鉀無資料。
   - 萬用菜單（使用者定名，程式裡叫 template）：只依鉀分級（低＝洗淨直接下鍋、中＝先汆燙、高＝汆燙且份量減半），`TEMPLATE_VEG` 22 樣菜×（炒蛋、燒豆腐、豬／雞胸／雞腿／牛肉片）＝132 道；招牌菜全留且同組食材優先、重複組合自動略過；使用者實際那一筆鉀分級比菜單高（如水耕青江菜 377）就不出。徽章「🧩 萬用菜單」。按「換一道」後捲到新食譜開頭（平滑捲動真手機未驗證）。
@@ -27,6 +26,13 @@
   - 11-20 依 Claude 建議定案（使用者授權「依你建議」）：缺鉀資料列 53 筆維持排除（32 種油、14 種茶飲、糖蜂蜜等，放進來候選清單會顯示 NaN、搜豬油香油配對會變）；`isProteinRich` 改成只算肉魚蛋豆（≥5 g）、豆製品看品名不設門檻（嫩豆腐 4.9 g 也算，壽司／阿給不算）、加工肉魚品名有肉魚字且 ≥15 g（堅果點心除外），乳品、麵條、小米、堅果不再顯示「要吃夠」；魚鬆、肉酥加進磷酸鹽加工品；`TEMPLATE_VEG` 份量不改（都不超過同菜招牌食譜，高鉀再減半；營養師未確認）。Codex 十二審已修。
   - 已知未處理：同一分組內選錯資料列（搜高麗菜選牛蒡）keyOf 仍以搜尋詞為準；麵筋、麵腸算蛋白質；佃煮黑豆、豌豆仁罐頭不算。
   - 真手機未驗證：相機、分享、下載、朗讀、新動畫、換一道平滑捲動、AI 90 秒逾時。
+- **今天吃甚麼 長者閱讀（v1.1.36→1.1.37，11-29 上線）**：
+  - 頁首「🔎 字放大」切換整頁 125%（`html.kh-big`，localStorage `kh-wte-bigtext`，`<head>` 內聯腳本提前套用）；點一下食材列、食譜標題／步驟／材料、說明文字等單塊放大（`.zoom-on`，CSS `zoom:1.3`，大字模式 1.15；再點恢復；按鈕、選字不觸發；`ZOOM_SEL` 在檔尾 IIFE）。
+  - 按鈕字級都 ≥1rem；刪除鍵「🗑️ 刪除」；`#modeSeg` 改 `aria-checked`；相機提示改「📋 挑食材」；挑食材名稱最多兩行；320／360 寬大字＋放大無左右溢出。
+  - v1.1.37：使用者要求拿掉「字放大」下方的說明文字（看不清楚？點一下那一行…），只剩按鈕。
+  - 使用者決定：「中鉀適量」綠色徽章維持不改（徽章是判定、圓點才是鉀分級）。
+  - 驗證：Gemini 審三輪（程式兩輪＋手機截圖），Codex 審 4 條修 2（未修：重繪後 `zoomed` 暫留舊節點，無影響；modeSeg 方向鍵為既有問題；鍵盤無法聚焦放大區塊）；7 支 `*.test.mjs`＋check-version 全過；手動檢查 `scripts/check-what-to-eat-elder.mjs` 37 項本機與線上都過（repo 不加依賴，需自備 playwright-core，見檔頭）。
+  - **未驗證**：iPhone Safari／Android 實機的 CSS `zoom` 排版與捲動；Firefox <126 沒有 `zoom`（只是不放大）。
 - 真手機上的分享、下載、朗讀、相機、新動畫、挑食材資料庫列**都未驗證**。
 
 ## 已做的決定
@@ -40,7 +46,7 @@
 
 ## 待辦
 
-1. 使用者用真手機跑一次相機、分享、下載、朗讀。
+1. 使用者用真手機跑一次相機、分享、下載、朗讀，以及「字放大」與點一下放大（iOS Safari／Android Chrome 的 `zoom` 排版）。
 2. 迷宮飯聯名：已給建議（授權門檻高；先累積 GA4 數據、一頁企劃、致敬食譜樣稿不上線）；使用者還沒決定要不要查授權窗口或擬企劃。
 3. 11-17 額度重置後再測一次：`X-Provider-Used` 應是 `gemini`（免費 2.5）。仍失敗就把 2.5 從免費清單拿掉；常常一早就滿則代表流量大，留意付費額度用量。
 4. 看 Dashboard 的 Workers AI 分模型用量，定案 11-15 是誰用光（全專案只有這支 Worker 與 Mixmodel `cf_image.py` 會呼叫）。
