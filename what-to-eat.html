@@ -28,8 +28,8 @@
     <link rel="apple-touch-icon" href="icons/icon-180.png">
     <script src="site.js" defer></script>
     <script src="food-lookup.js?v=1.1.21"></script>
-    <script src="what-to-eat-rules.js?v=1.1.37"></script>
-    <script src="what-to-eat-recipes.js?v=1.1.37"></script>
+    <script src="what-to-eat-rules.js?v=1.1.38"></script>
+    <script src="what-to-eat-recipes.js?v=1.1.38"></script>
 
     <script type="application/ld+json">
 {
@@ -614,7 +614,8 @@
     function addFromAi(aiItem, thumb) {
         var item = {
             id: nextId++, name: aiItem.name || '未命名', aiName: aiItem.name, thumb: thumb,
-            category: TFDA_CATEGORIES.indexOf(aiItem.category) >= 0 ? aiItem.category : '',
+            category: TFDA_CATEGORIES.indexOf(aiItem.category) >= 0 ? aiItem.category :
+                (TFDA_CATEGORIES.indexOf(aiItem.category + '類') >= 0 ? aiItem.category + '類' : ''),
             estPotassium: typeof aiItem.est_potassium === 'number' ? aiItem.est_potassium : null
         };
         resolveItem(item, [aiItem.name].concat(aiItem.tfda_terms || []));
@@ -952,9 +953,13 @@
             var v = R.verdict(x);
             // 調味料的「需注意」是用量少，不是要切塊汆燙（提示第 1 條會叫「需限量」的食材汆燙）
             var spice = x.category === '調味料及香辛料類' || x.isSeasoning === true;
+            // 水果的「需限量」是少吃，不是汆燙入菜（AI 曾把葡萄汆燙當配菜）：標出來讓第 1、7 條分開處理
+            // category 可能是空的（手動「只用這個名稱」、相機回的分類不在清單裡），再看挑食材目錄的分組（Codex 審）
+            var cat = W.CATALOG.find(function (c) { return c.key === W.keyOf(x); });
+            var fruit = /水果/.test(x.category || '') || !!(cat && cat.group === 'fruit');
             // name 是使用者打的字，可能和選定的資料列不是同一樣（搜小黃瓜選了小黃魚）：附上食藥署品名讓 AI 知道實際是什麼（Codex 十一審）
             var real = x.dbName && x.dbName !== x.name ? '（食藥署品名：' + x.dbName + '）' : '';
-            return '- ' + x.name + real + '（' + lv + (v.code === 'caution' ? (spice ? '，只用少量提味' : '，需限量') : '') +
+            return '- ' + x.name + real + '（' + (fruit ? '水果，' : '') + lv + (v.code === 'caution' ? (spice ? '，只用少量提味' : '，需限量') : '') +
                 (R.isPhosphateAdditive(x) ? '，加工品常加磷酸鹽：只用一點提味，不能當蛋白質主角' : '') + '）';
         }).join('\n');
         return '你是台灣的腎臟科營養師，也很會做菜。用下列食材設計一道給「需要限鉀的慢性腎臟病患者」吃的家常料理，1 到 2 人份。\n' +
@@ -962,12 +967,13 @@
             '料理風格：' + STYLE_TEXT[style] + '\n可用食材：\n' + list + '\n' +
             (avoided.length ? '以下食材已判定不建議腎友食用，絕對不要放進食譜：' + avoided.map(function (x) { return x.name; }).join('、') + '\n' : '') +
             '必須遵守：\n' +
-            '1. 標「高鉀」或「需限量」的食材（調味料除外，調味料只要少量）份量要少，步驟裡要寫出「切小塊、滾水汆燙約 3 分鐘、撈起瀝乾、燙菜水倒掉」再烹調。中鉀蔬菜也建議汆燙。\n' +
-            '2. 絕對不要使用低鈉鹽、薄鹽醬油、代鹽、雞精塊、高湯塊、楊桃、果汁、肉汁或湯汁拌飯；不要設計成要喝湯的湯品。\n' +
+            '1. 標「高鉀」或「需限量」的食材（調味料與水果除外，調味料只要少量，水果照第 7 條）份量要少，步驟裡要寫出「切小塊、滾水汆燙約 3 分鐘、撈起瀝乾、燙菜水倒掉」再烹調。中鉀蔬菜也建議汆燙。\n' +
+            '2. 絕對不要使用低鈉鹽、薄鹽醬油、代鹽、雞精塊、高湯塊、楊桃、果汁（只擠少許檸檬汁提味除外）、肉汁或湯汁拌飯；不要設計成要喝湯的湯品。\n' +
             '3. 可自行加入少量基本配料：食用油、少量鹽或一般醬油、糖、白醋、蔥、薑、蒜、白胡椒，並在材料中列出。\n' +
             '4. 不必用完所有食材；不適合放在同一道菜的可以不用，並在 not_used 說明；not_used 只列「可用食材」清單裡沒用到的，已經寫進材料的絕對不要列，基本配料不要列。\n' +
             '5. 不要寫任何鉀含量數字，也不要給醫療建議。\n' +
             '6. 蛋白質份量：' + R.recipeProteinRule(mode) + '\n' +
+            '7. 標「水果」的食材，或清單沒標但本身是水果的，都不要汆燙，也不要拿來當炒菜、燉煮的配菜。只有鳳梨、蘋果可以入菜，2 人份合計只放幾小片點綴，檸檬只擠少許汁提味；標「高鉀」或「需限量」的水果一律不入菜。不入菜的水果列在 not_used：標「高鉀」或「需限量」的原因寫「高鉀水果不入菜，也要少吃」，其他寫「水果不入菜，可另外少量當飯後水果」。\n' +
             '只回傳 JSON：{"title":"菜名","intro":"一句介紹，40字內","servings":"1-2人份","time":"約20分鐘",' +
             '"ingredients":[{"name":"材料名","amount":"份量"}],"steps":["步驟"],"kidney_tips":["這道菜對腎友的低鉀與蛋白質份量重點，2到3條"],' +
             '"not_used":[{"name":"沒用到的食材","reason":"原因"}]}';
@@ -1364,8 +1370,8 @@
         var r = W.materialize(m, mode, names);
         var n = cook.matches.length;
         var actions = TOOLS + '<div class="recipe-actions">' +
-            (n > 1 ? '<button type="button" data-cook="next">🔄 換一道（' + (cook.idx + 1) + '/' + n + '）</button>' : '') +
-            '<button type="button" class="ai" data-cook="ai">✨ 讓 AI 設計</button></div>';
+            (n > 1 ? '<button type="button" data-cook="next"><span aria-hidden="true">🔄</span> 換一道（' + (cook.idx + 1) + '/' + n + '）</button>' : '') +
+            '<button type="button" class="ai" data-cook="ai"><span aria-hidden="true">✨</span> 讓 AI 設計</button></div>';
         var badge = r.template ? '<span class="src-badge lib tpl">🧩 萬用菜單</span>' : '<span class="src-badge lib">📗 常備食譜</span>';
         renderRecipe(r, cook.avoided, { badge: badge, style: m.recipe.style, actions: actions });
     }
@@ -1398,7 +1404,7 @@
         var minShow = new Promise(function (r) { setTimeout(r, Math.max(2600, anim.ms)); }); // 讓食材都下鍋
         // 主要 AI 額度用完時會改走較慢的備用 AI（實測食譜約 50 秒），等久了要讓人知道不是當機
         busy = { anim: anim, slow: setTimeout(function () { if (job === my) $('cookNote').hidden = false; }, 10000) };
-        var backBtn = cook.matches.length ? '<button type="button" data-cook="lib">📗 回到常備食譜</button>' : '';
+        var backBtn = cook.matches.length ? '<button type="button" data-cook="lib"><span aria-hidden="true">📗</span> 回到常備食譜</button>' : '';
         var back = backBtn ? '<div class="recipe-actions">' + backBtn + '</div>' : '';
         // 請求回來時若這一輪已作廢（重新配菜、收起、改選常備食譜），丟掉結果，不覆寫畫面（Codex 八審）
         var avoided = cook.avoided;

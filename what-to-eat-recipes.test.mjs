@@ -245,6 +245,16 @@ t('matching: more ingredients used ranks first; style filter; nothing matches �
   assert.ok(!W.matchRecipes(['豬肉'], 'default').some((x) => x.recipe.needs.length > 1));
 });
 
+t('matching: near-duplicate recipes do not both show for the same pair (11-29 審查)', () => {
+  const ids = (picks) => W.matchRecipes(picks, 'default').filter((x) => !x.recipe.template).map((x) => x.recipe.id);
+  // 迷迭香煎雞腿／香煎雞肉佐馬鈴薯 做法幾乎一樣：雞腿只出前者、雞胸只出後者
+  assert.ok(ids(['雞腿肉', '馬鈴薯']).includes('rosemary-chicken-potato-w') && !ids(['雞腿肉', '馬鈴薯']).includes('potato-chicken-w'));
+  assert.ok(ids(['雞胸肉', '馬鈴薯']).includes('potato-chicken-w') && !ids(['雞胸肉', '馬鈴薯']).includes('rosemary-chicken-potato-w'));
+  // 鮮菇炒青江菜／香菇炒青江菜：香菇歸 shiitake-greens、杏鮑菇歸 bokchoy-mushroom
+  assert.ok(ids(['香菇', '青江菜']).includes('shiitake-greens') && !ids(['香菇', '青江菜']).includes('bokchoy-mushroom'));
+  assert.ok(ids(['杏鮑菇', '青江菜']).includes('bokchoy-mushroom') && !ids(['杏鮑菇', '青江菜']).includes('shiitake-greens'));
+});
+
 t('materialize: mode changes protein amount, not_used lists the rest, placeholders filled', () => {
   const match = W.matchRecipes(['雞蛋', '豬肉'], 'default').find((x) => x.recipe.id === 'pork-egg-slide');
   const usable = [{ key: '雞蛋', name: '雞蛋' }, { key: '豬肉', name: '豬肉' }, { key: '蘋果', name: '蘋果' }];
