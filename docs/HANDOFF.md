@@ -2,6 +2,19 @@
 
 新 session 打「接續」時讀這一節。只寫事實與已做的決定；未驗證的標「未驗證」。不寫憑證。
 
+## 現況快照（2026-11-30 · v1.1.38 審查三項 · s:0985b0）
+
+- 接續自下一節（s:cc1af0）；網站與各子系統的細節、決策都在下一節，這節只記這段對話做的事。
+- **網站 v1.1.38（build 20261129.3）已上線**：e85d839，GitHub Pages built、線上 `version.js` 與新提示文字都確認過；HANDOFF 紀錄 f2f95b5 已 push。worktree 乾淨。
+- 處理下一節「審查留著沒做」三項（使用者授權「依你建議」）：
+  - `.recipe-actions` 三顆按鈕 emoji 加 `aria-hidden`（無障礙名稱實測不含 emoji）。
+  - 相近食譜分流不刪：`potato-chicken-w` 只收雞胸（標題維持「香煎雞肉佐馬鈴薯」）、雞腿歸 `rosemary-chicken-potato-w`；`bokchoy-mushroom` 只收杏鮑菇（改名「杏鮑菇炒青江菜」，份量「約 1 大根」）、香菇歸 `shiitake-greens`。`what-to-eat-recipes.test.mjs` 加回歸測試（換回舊版食譜檔會失敗，已驗）。
+  - AI 提示水果規則：`/水果/` 分類或挑食材目錄 fruit 分組 → 清單標「水果，」；相機分類少「類」字會補；第 1 條汆燙排除水果；第 2 條允許少許檸檬汁；第 7 條水果不汆燙不當配菜、鳳梨蘋果幾小片點綴、高鉀／需限量水果不入菜（理由「高鉀水果不入菜，也要少吃」）。
+- 驗證：7 支測試、check-version、長者閱讀 37 項、本機 Chrome 攔 AI 請求看提示（手動「只用名稱」的葡萄、香蕉、青江菜標記正確）都過。Codex 3 條、Gemini 10 條已逐條核對，成立的都修了。
+- **未驗證**：真實 AI 是否照水果規則出食譜（建議線上挑「葡萄＋青江菜」讓 AI 設計一次看）。
+- 未處理（使用者已知）：相機通稱「雞肉」＋清腿資料列 `keyOf` 仍認成雞胸（既有）；清單全是水果時 AI 沒主食材；雞胸每面煎 3–4 分鐘可能偏老（原步驟）。
+- 本機檢查腳本（不在 repo）：`check_v138.mjs`、`check_v138b.mjs` 在這段對話的 scratchpad；用的 playwright-core 也在暫存資料夾，重開機可能被清。
+
 ## 現況快照（2026-11-29 · 長者閱讀上線 · s:cc1af0）
 
 - 發布 checkout：`worktrees/kidney-portal-cloudflare-entry`（main）。網站 **v1.1.38（build 20261129.3）11-29 深夜 push 上線**（e85d839；GitHub Pages 建置 built、線上 version.js 已確認）。純靜態站，GitHub Pages；版本來源 `version.js`，`node scripts/check-version.mjs` 檢查；7 支 `*.test.mjs` 全過。
@@ -50,3 +63,4 @@
 2. 迷宮飯聯名：已給建議（授權門檻高；先累積 GA4 數據、一頁企劃、致敬食譜樣稿不上線）；使用者還沒決定要不要查授權窗口或擬企劃。
 3. 11-17 額度重置後再測一次：`X-Provider-Used` 應是 `gemini`（免費 2.5）。仍失敗就把 2.5 從免費清單拿掉；常常一早就滿則代表流量大，留意付費額度用量。
 4. 看 Dashboard 的 Workers AI 分模型用量，定案 11-15 是誰用光（全專案只有這支 Worker 與 Mixmodel `cf_image.py` 會呼叫）。
+5. 線上挑「葡萄＋青江菜」（或香蕉）按「讓 AI 設計」，確認 AI 沒把水果汆燙入菜、not_used 理由照第 7 條（v1.1.38 水果規則，未驗證）。
