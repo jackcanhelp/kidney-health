@@ -16,6 +16,7 @@
 - Workers AI 11-15（UTC 日）額度用光的原因：Claude／Codex／Antigravity 當天都沒呼叫，剩真實網站流量（Gemini 429 才會落到它）或手動跑 Mixmodel `cf_image.py`；要看 Dashboard → AI → Workers AI 的分模型用量才能定案（flux 開頭＝生圖，gemma／llama＝這支 Worker）。
 - 多代理協作：11-16 Antigravity 改了過期的 `kidney-health/` 主目錄、沒 commit 就部署，Claude 看不到。已在 Kidneyhealth repo 的 `AGENTS.md` 加「Multi-agent coordination」五條（只在本 worktree 改、commit 寫清楚、架構／金鑰／部署改動記一行在本檔、只部署已 commit 的程式、只 add 明確檔名），bdce6a7 已 push；使用者也直接把同樣內容貼給 Gemini。Antigravity 會不會自動讀 `AGENTS.md` 未驗證。
 - **磷分級＋萬用菜單（v1.1.34 已上線 11-20）**：草稿 worktree `worktrees/kh-wte-template` 可移除（分支已併入 main）。
+- 2026-11-29 Claude：**v1.1.36（build 20261129.1）push 上線**——今天吃甚麼長者閱讀（「字放大」整頁 125%、點一下單塊放大、按鈕字級、刪除鍵文字、模式鈕 aria-checked、挑食材長名稱兩行），Codex 審 4 條修 2；手動檢查 `scripts/check-what-to-eat-elder.mjs`（37 項，需自備 playwright-core，見檔頭）。iOS/Android 實機未驗。
   - 磷：沿用磷掃描器分級（<100 低、100–250 中、>250 高）。食材清單「每 100 g 含鉀 X mg、磷 Y mg〔低磷〕」、衛教卡多一行磷；肉魚蛋豆（且蛋白質 ≥5 g）提醒照份量吃、少吃磷酸鹽加工品；火腿、香腸、丸子、可樂等（`isPhosphateAdditive`）一律提醒盡量少吃。
   - 判定標籤都帶鉀字（使用者要求，避免和磷混淆）：低鉀可吃、中鉀適量、⚠ 高鉀限量、低鉀可用、⚠ 高鉀少量、? 鉀無資料。
   - 萬用菜單（使用者定名，程式裡叫 template）：只依鉀分級（低＝洗淨直接下鍋、中＝先汆燙、高＝汆燙且份量減半），`TEMPLATE_VEG` 22 樣菜×（炒蛋、燒豆腐、豬／雞胸／雞腿／牛肉片）＝132 道；招牌菜全留且同組食材優先、重複組合自動略過；使用者實際那一筆鉀分級比菜單高（如水耕青江菜 377）就不出。徽章「🧩 萬用菜單」。按「換一道」後捲到新食譜開頭（平滑捲動真手機未驗證）。
