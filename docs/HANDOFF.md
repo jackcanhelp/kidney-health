@@ -56,6 +56,7 @@
 - 使用者打「C&P」＝ commit＋push；共用工作區，只 add 明確檔名。
 - 實質程式或衛教內容在請使用者 C&P 前，先背景交 Codex 唯讀審查（2026-11-13 起）。
 - 豆腐 ⬜、豆干 🟫、雞胸 🐔、冬瓜 🥒（使用者指定）。食譜要多用 Gemini 擴充，不要主線自己想（11-14）。
+- 2026-12-03（Claude，v1.1.39）：三個實驗版工具頁 potassium-scanner、phosphorus-scanner、what-to-eat 決定不收錄：移出 sitemap、加 `noindex, follow`，頁面保留可開；依據 GSC「已找到未收錄」匯出核對。之後要收錄得先補內容並拿掉 noindex。
 
 ## 待辦
 
