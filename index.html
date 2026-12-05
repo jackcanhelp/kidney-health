@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-version" content="1.1.41">
+    <meta name="app-version" content="1.1.42">
     
     <meta name="theme-color" content="#1a4a5e">
 
@@ -29,9 +29,9 @@
 
     <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
-    <script src="version.js?v=1.1.41"></script>
-    <script src="site.js?v=1.1.41" defer></script>
-    <script src="search.js?v=1.1.41" defer></script>
+    <script src="version.js?v=1.1.42"></script>
+    <script src="site.js?v=1.1.42" defer></script>
+    <script src="search.js?v=1.1.42" defer></script>
 
 
     <link rel="manifest" href="manifest.json">
@@ -2505,6 +2505,12 @@
                 <p class="section-subtitle">提供實用的健康管理小工具，幫助您更好地照顧自己</p>
             </div>
             <div class="tools-grid">
+                <div class="tool-card fade-in" onclick="openKdigoTool()">
+                    <div class="tool-icon">🫘</div>
+                    <h3>KDIGO 心腎風險圖（實驗版）</h3>
+                    <p>依 eGFR 與尿液 ACR 查看族群心腎相對風險，並探索具研究證據的治療風險變化。</p>
+                    <span class="tool-link">開始使用 →</span>
+                </div>
                 <div class="tool-card fade-in" onclick="openToolModal('tools.html?solo=1#potassium-tool', '食物鉀含量查詢')">
                     <div class="tool-icon">🥬</div>
                     <h3>食物鉀含量查詢</h3>
@@ -2545,12 +2551,6 @@
                     <div class="tool-icon">♥️</div>
                     <h3>LDL 心腎決策輔助（專業版）</h3>
                     <p>供醫療專業人員於診間參考風險分層、LDL-C 目標與療程節點；不是一般民眾自我診療工具。</p>
-                    <span class="tool-link">開始使用 →</span>
-                </div>
-                <div class="tool-card fade-in collapsible-item" data-group="tools" onclick="openKdigoTool()">
-                    <div class="tool-icon">🫘</div>
-                    <h3>KDIGO 心腎風險圖（實驗版）</h3>
-                    <p>依 eGFR 與尿液 ACR 查看族群心腎相對風險，並探索具研究證據的治療風險變化。</p>
                     <span class="tool-link">開始使用 →</span>
                 </div>
             </div>

@@ -2,6 +2,6 @@
  * Update both values for every published website change.
  */
 globalThis.KIDNEY_HEALTH_RELEASE = Object.freeze({
-  productVersion: '1.1.41',
-  buildId: '20261205.2'
+  productVersion: '1.1.42',
+  buildId: '20261205.3'
 });
